@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Base Builder Badge</title>
+  <meta name="description" content="Deine personalisierte Base Builder Badge – static site, no backend.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: #101726;
+      --text: #eaf2ff;
+      --muted: #9fb3d1;
+      --accent: #4da3ff;
+      --accent-2: #6cf;
+      --border: #172036;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(77,163,255,.12), transparent 60%),
+        radial-gradient(900px 500px at 100% 120%, rgba(108,204,255,.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 40px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00)), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 4px; font-size: clamp(22px, 3.5vw, 32px); line-height: 1.15; }
+    .subtitle { margin: 0 0 16px; color: var(--muted); }
+
+    .badge {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(77,163,255,.08), rgba(108,204,255,.04));
+    }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 12px;
+      background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent));
+      mask:
+        radial-gradient(circle at 30% 30%, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 58%) 0 0/100% 100% no-repeat,
+        linear-gradient(#000, #000);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+    }
+    .info .name { font-weight: 800; font-size: 20px; }
+    .info .ens { color: var(--muted); margin-top: 2px; }
+    .addr { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .addr code {
+      background: #0d1322; border: 1px solid var(--border);
+      padding: 6px 8px; border-radius: 8px; font-size: 14px;
+    }
+    .addr button {
+      border: 1px solid var(--border); background: #0d1322; color: var(--text);
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .addr button:hover { border-color: var(--accent); }
+    .links { margin-top: 14px; }
+    .links a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(77,163,255,.4); }
+    .links a:hover { border-bottom-color: var(--accent); }
+    .help { margin-top: 12px; color: var(--muted); }
+    .help code { background: #0d1322; border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; }
+    .footer {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 18px;
+      padding-top: 12px; border-top: 1px dashed var(--border); color: var(--muted); font-size: 14px;
+    }
+    .footer .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <header>
+        <h1>Base Builder Badge</h1>
+        <p class="subtitle">Mach’s <em>onchain</em> & teile deine Builder-Identity.</p>
+      </header>
+
+      <div class="badge">
+        <div class="avatar" aria-hidden="true"></div>
+        <div class="info">
+          <div class="name" id="name">Anonymous Builder</div>
+          <div class="ens" id="ens"></div>
+          <div class="addr">
+            <code id="addressShort">0x0000…0000</code>
+            <button id="copyBtn" title="Adresse kopieren">Kopieren</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="links">
+        <a id="basescanLink" href="#" target="_blank" rel="noopener">Auf BaseScan ansehen ↗</a>
+      </nav>
+
+      <details class="help">
+        <summary>Wie personalisieren?</summary>
+        <p>Parameter an die URL hängen: <code>?name=DeinName&address=0x...&ens=deins.base.eth</code></p>
+      </details>
+
+      <footer class="footer">
+        <span class="dot"></span>
+        <span>Built on Base</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get('name') || 'Anonymous Builder';
+      const address = params.get('address') || '0x0000000000000000000000000000000000000000';
+      const ens = params.get('ens') || '';
+
+      const elName = document.getElementById('name');
+      const elENS = document.getElementById('ens');
+      const elAddr = document.getElementById('addressShort');
+      const btn = document.getElementById('copyBtn');
+      const basescanLink = document.getElementById('basescanLink');
+
+      function shorten(addr) {
+        if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) return addr;
+        return addr.slice(0, 6) + '…' + addr.slice(-4);
+      }
+
+      elName.textContent = name;
+      elENS.textContent = ens ? ens : '';
+      elAddr.textContent = shorten(address);
+
+      const baseScan = 'https://basescan.org/address/' + address;
+      basescanLink.href = baseScan;
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+          btn.textContent = 'Kopiert!';
+          setTimeout(() => (btn.textContent = 'Kopieren'), 1600);
+        } catch (e) {
+          alert('Kopieren fehlgeschlagen. Adresse: ' + address);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
